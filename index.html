@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Trendiy · Transport Control</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #f0f2f5;
+    --surface: #ffffff;
+    --surface2: #f7f8fa;
+    --border: #e2e5eb;
+    --accent: #1a3f6f;
+    --accent2: #2563eb;
+    --accent-light: #dbeafe;
+    --success: #16a34a;
+    --success-light: #dcfce7;
+    --warning: #d97706;
+    --warning-light: #fef3c7;
+    --danger: #dc2626;
+    --danger-light: #fee2e2;
+    --text: #0f172a;
+    --text2: #475569;
+    --text3: #94a3b8;
+    --sidebar-w: 240px;
+    --header-h: 60px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ─── TOP BAR ─── */
+  .topbar {
+    height: var(--header-h);
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.18);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 14px; }
+  .logo-mark {
+    width: 34px; height: 34px; background: #fff; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-mark svg { width: 20px; height: 20px; }
+  .brand { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
+  .brand span { color: #93c5fd; }
+  .topbar-right { display: flex; align-items: center; gap: 16px; }
+
+  /* Language Toggle */
+  .lang-toggle {
+    display: flex; background: rgba(255,255,255,0.12); border-radius: 20px;
+    padding: 3px; gap: 2px;
+  }
+  .lang-btn {
+    padding: 4px 14px; border-radius: 16px; border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600;
+    transition: all 0.2s; color: rgba(255,255,255,0.7); background: transparent;
+  }
+  .lang-btn.active { background: #fff; color: var(--accent); }
+  .user-chip {
+    display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.1);
+    border-radius: 20px; padding: 4px 12px 4px 4px;
+  }
+  .avatar {
+    width: 28px; height: 28px; border-radius: 50%; background: #93c5fd;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--accent);
+  }
+  .user-name { font-size: 12px; color: #fff; font-weight: 500; }
+
+  /* ─── LAYOUT ─── */
+  .layout { display: flex; margin-top: var(--header-h); min-height: calc(100vh - var(--header-h)); }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(--border);
+    position: fixed; top: var(--header-h); bottom: 0; left: 0; overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+  .nav-section-label {
+    font-size: 10px; font-weight: 700; color: var(--text3); letter-spacing: 1.2px;
+    text-transform: uppercase; padding: 20px 20px 8px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 9px 20px;
+    cursor: pointer; border-left: 3px solid transparent; transition: all 0.15s;
+    color: var(--text2); font-size: 13.5px; font-weight: 500;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--accent-light); color: var(--accent2); border-left-color: var(--accent2); font-weight: 600; }
+  .nav-item svg { width: 16px; height: 16px; opacity: 0.7; flex-shrink: 0; }
+  .nav-item.active svg { opacity: 1; }
+  .nav-badge {
+    margin-left: auto; background: var(--danger); color: #fff;
+    font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px;
+  }
+  .sidebar-footer { margin-top: auto; padding: 16px 20px; border-top: 1px solid var(--border); }
+  .sidebar-footer-text { font-size: 11px; color: var(--text3); }
+
+  /* ─── MAIN ─── */
+  .main { margin-left: var(--sidebar-w); flex: 1; padding: 28px; }
+
+  /* ─── PAGE HEADER ─── */
+  .page-header { margin-bottom: 24px; }
+  .page-header h1 { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--text); }
+  .page-header p { font-size: 13px; color: var(--text2); margin-top: 2px; }
+  .period-selector {
+    display: inline-flex; align-items: center; gap: 6px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px;
+    font-size: 12px; color: var(--text2); cursor: pointer; margin-top: 10px;
+  }
+  .period-selector svg { width: 14px; height: 14px; }
+
+  /* ─── KPI STRIP ─── */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 20px; position: relative; overflow: hidden;
+  }
+  .kpi-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    border-radius: 12px 12px 0 0;
+  }
+  .kpi-card.blue::before { background: var(--accent2); }
+  .kpi-card.green::before { background: var(--success); }
+  .kpi-card.orange::before { background: var(--warning); }
+  .kpi-card.red::before { background: var(--danger); }
+  .kpi-label { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; }
+  .kpi-value { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: var(--text); margin: 6px 0 4px; }
+  .kpi-sub { font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 4px; }
+  .badge-up { color: var(--success); font-weight: 600; font-size: 11px; }
+  .badge-down { color: var(--danger); font-weight: 600; font-size: 11px; }
+  .kpi-icon {
+    position: absolute; right: 16px; top: 16px; width: 36px; height: 36px;
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  }
+  .kpi-card.blue .kpi-icon { background: var(--accent-light); }
+  .kpi-card.green .kpi-icon { background: var(--success-light); }
+  .kpi-card.orange .kpi-icon { background: var(--warning-light); }
+  .kpi-card.red .kpi-icon { background: var(--danger-light); }
+  .kpi-icon svg { width: 18px; height: 18px; }
+  .kpi-card.blue .kpi-icon svg { color: var(--accent2); }
+  .kpi-card.green .kpi-icon svg { color: var(--success); }
+  .kpi-card.orange .kpi-icon svg { color: var(--warning); }
+  .kpi-card.red .kpi-icon svg { color: var(--danger); }
+
+  /* ─── TWO-COL GRID ─── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .three-col { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+  /* ─── CARD ─── */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .card-header {
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title { font-size: 13px; font-weight: 700; color: var(--text); }
+  .card-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .card-body { padding: 20px; }
+  .card-action { font-size: 12px; color: var(--accent2); cursor: pointer; font-weight: 600; }
+
+  /* ─── CARRIER TABLE ─── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    text-align: left; padding: 10px 14px; background: var(--surface2);
+    font-size: 10.5px; font-weight: 700; color: var(--text3); text-transform: uppercase;
+    letter-spacing: 0.7px; white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.12s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+  tbody td { padding: 11px 14px; color: var(--text2); vertical-align: middle; }
+  tbody td:first-child { color: var(--text); font-weight: 600; }
+  .score-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .score-bar { height: 5px; border-radius: 4px; background: var(--border); flex: 1; max-width: 80px; }
+  .score-fill { height: 5px; border-radius: 4px; }
+  .score-fill.good { background: var(--success); }
+  .score-fill.mid { background: var(--warning); }
+  .score-fill.bad { background: var(--danger); }
+  .score-val { font-size: 12px; font-weight: 600; color: var(--text); min-width: 28px; }
+
+  /* ─── STATUS PILL ─── */
+  .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .pill.green { background: var(--success-light); color: var(--success); }
+  .pill.orange { background: var(--warning-light); color: var(--warning); }
+  .pill.red { background: var(--danger-light); color: var(--danger); }
+  .pill::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+  /* ─── INVOICE LIST ─── */
+  .invoice-list { display: flex; flex-direction: column; gap: 0; }
+  .invoice-row {
+    display: flex; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .invoice-row:last-child { border-bottom: none; }
+  .invoice-icon {
+    width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .invoice-icon.ok { background: var(--success-light); color: var(--success); }
+  .invoice-icon.warn { background: var(--warning-light); color: var(--warning); }
+  .invoice-icon.err { background: var(--danger-light); color: var(--danger); }
+  .invoice-icon svg { width: 15px; height: 15px; }
+  .invoice-info { flex: 1; min-width: 0; }
+  .invoice-ref { font-size: 12.5px; font-weight: 600; color: var(--text); }
+  .invoice-meta { font-size: 11px; color: var(--text3); }
+  .invoice-amount { text-align: right; }
+  .invoice-charged { font-size: 13px; font-weight: 700; color: var(--text); }
+  .invoice-diff { font-size: 11px; font-weight: 600; }
+  .invoice-diff.ok { color: var(--success); }
+  .invoice-diff.err { color: var(--danger); }
+
+  /* ─── MINI CHART (CSS bar chart) ─── */
+  .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 80px; padding: 0 4px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar { width: 100%; border-radius: 4px 4px 0 0; transition: opacity 0.2s; }
+  .bar:hover { opacity: 0.8; }
+  .bar-label { font-size: 10px; color: var(--text3); }
+  .bar-val { font-size: 10px; color: var(--text2); font-weight: 600; }
+
+  /* ─── DESTINATION MAP PLACEHOLDER ─── */
+  .dest-map {
+    background: linear-gradient(135deg, #e8f4fd 0%, #dbeafe 100%);
+    border-radius: 8px; height: 180px; display: flex; align-items: center;
+    justify-content: center; flex-direction: column; gap: 8px;
+    border: 1px dashed #93c5fd;
+  }
+  .dest-map-icon { font-size: 32px; }
+  .dest-map-text { font-size: 12px; color: var(--accent2); font-weight: 600; }
+  .dest-map-sub { font-size: 11px; color: var(--text3); }
+
+  /* ─── SHIPMENT TABLE ─── */
+  .search-bar {
+    display: flex; align-items: center; gap: 10px; padding: 10px 20px;
+    border-bottom: 1px solid var(--border); background: var(--surface2);
+  }
+  .search-input {
+    flex: 1; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 12.5px; color: var(--text);
+    outline: none; background: var(--surface);
+  }
+  .search-input:focus { border-color: var(--accent2); }
+  .filter-btn {
+    display: flex; align-items: center; gap: 5px; padding: 6px 12px;
+    border: 1px solid var(--border); border-radius: 6px; background: var(--surface);
+    font-size: 12px; color: var(--text2); cursor: pointer; font-family: 'DM Sans', sans-serif;
+  }
+  .filter-btn svg { width: 13px; height: 13px; }
+
+  /* ─── TAB BAR ─── */
+  .tab-bar { display: flex; gap: 0; border-bottom: 2px solid var(--border); padding: 0 20px; background: var(--surface); }
+  .tab { padding: 12px 16px; font-size: 13px; font-weight: 500; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s; }
+  .tab.active { color: var(--accent2); border-bottom-color: var(--accent2); font-weight: 600; }
+  .tab:hover:not(.active) { color: var(--text2); }
+
+  /* ─── PROGRESS RING ─── */
+  .ring-wrap { display: flex; align-items: center; gap: 16px; }
+  .ring-item { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+  .ring-svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--border); stroke-width: 6; }
+  .ring-fg { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.8s; }
+  .ring-label { font-size: 11px; color: var(--text3); text-align: center; }
+  .ring-val { font-size: 14px; font-weight: 700; color: var(--text); }
+
+  /* ─── TIMELINE ─── */
+  .timeline { padding: 4px 0; }
+  .timeline-item { display: flex; gap: 12px; padding: 8px 0; }
+  .tl-dot-col { display: flex; flex-direction: column; align-items: center; }
+  .tl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+  .tl-dot.ok { background: var(--success); }
+  .tl-dot.warn { background: var(--warning); }
+  .tl-dot.err { background: var(--danger); }
+  .tl-line { flex: 1; width: 1px; background: var(--border); margin: 4px 0; }
+  .tl-content { flex: 1; }
+  .tl-title { font-size: 12.5px; font-weight: 600; color: var(--text); }
+  .tl-meta { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+  /* ─── SECTION HEADER DIVIDER ─── */
+  .section-divider { display: flex; align-items: center; gap: 10px; margin: 4px 0 16px; }
+  .section-divider span { font-size: 11px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
+  .section-divider::before, .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ─── ALERT BAR ─── */
+  .alert-bar {
+    display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+    border-radius: 8px; font-size: 12.5px; margin-bottom: 16px;
+  }
+  .alert-bar.warn { background: var(--warning-light); color: #92400e; }
+  .alert-bar.info { background: var(--accent-light); color: #1e40af; }
+  .alert-bar svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+  /* ─── PAGES ─── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col, .three-col { grid-template-columns: 1fr; }
+  }
+  /* ─── CARRIER SELECTION ─── */
+  .cs-label { font-size:12px; font-weight:600; color:var(--text2); display:block; margin-bottom:6px; }
+  .cs-row-winner td { background: #f0f9ff !important; }
+  .breakdown-line { display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid var(--border); font-size:13px; }
+  .breakdown-line:last-child { border-bottom:none; }
+  .breakdown-line span:first-child { color:var(--text2); }
+  .breakdown-line span:last-child { font-weight:600; color:var(--text); }
+  .breakdown-line.total span { font-weight:800; font-size:15px; color:var(--accent2); }
+  .cs-select-btn { padding:5px 12px; background:var(--accent-light); color:var(--accent2); border:1px solid #93c5fd; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; white-space:nowrap; }
+  .cs-select-btn.winner { background:var(--accent2); color:#fff; border-color:var(--accent2); }
+  .cs-unavail { color:var(--text3); font-size:12px; font-style:italic; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1a3f6f" stroke-width="2.2" stroke-linecap="round">
+        <path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+      </svg>
+    </div>
+    <div class="brand">Trendiy <span>·</span> Transport Control</div>
+  </div>
+  <div class="topbar-right">
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('nl')">NL</button>
+    </div>
+    <div class="user-chip">
+      <div class="avatar">BW</div>
+      <span class="user-name">Bart Wagenvoort</span>
+    </div>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="nav-section-label" data-i18n="nav_overview">Overview</div>
+    <div class="nav-item active" onclick="showPage('dashboard')" data-page="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span data-i18n="nav_dashboard">Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="showPage('shipments')" data-page="shipments">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      <span data-i18n="nav_shipments">Shipments</span>
+    </div>
+    <div class="nav-item" onclick="showPage('invoices')" data-page="invoices">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+      <span data-i18n="nav_invoices">Invoices</span>
+      <span class="nav-badge">3</span>
+    </div>
+
+    <div class="nav-section-label" data-i18n="nav_carriers">Carriers</div>
+    <div class="nav-item" onclick="showPage('vendors')" data-page="vendors">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span data-i18n="nav_vendor_rating">Vendor Rating</span>
+    </div>
+    <div class="nav-item" onclick="showPage('rates')" data-page="rates">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span data-i18n="nav_rates">Rate Management</span>
+    </div>
+    <div class="nav-item" onclick="showPage('selection')" data-page="selection">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 16 12 13 18 11 6 8 12 2 12"/></svg>
+      <span data-i18n="nav_selection">Carrier Selection</span>
+    </div>
+
+    <div class="nav-section-label" data-i18n="nav_analytics">Analytics</div>
+    <div class="nav-item" onclick="showPage('reports')" data-page="reports">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span data-i18n="nav_reports">Reports</span>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-text" data-i18n="sidebar_footer">ERP sync: <strong>Today 07:45</strong></div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ═══ DASHBOARD PAGE ═══ -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <h1 data-i18n="dash_title">Transport Overview</h1>
+        <p data-i18n="dash_sub">Monitoring costs, delivery performance and carrier quality · Trendiy B.V.</p>
+        <div class="period-selector">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span data-i18n="period_q1">Q1 2026 · Jan – Mar</span> ▾
+        </div>
+      </div>
+
+      <div class="alert-bar warn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span data-i18n="alert_invoices"><strong>3 invoice discrepancies</strong> detected this week — review required in the Invoices module.</span>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card blue">
+          <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <div class="kpi-label" data-i18n="kpi_cost">Total Transport Cost</div>
+          <div class="kpi-value">€ 148K</div>
+          <div class="kpi-sub"><span class="badge-down" data-i18n="kpi_cost_delta">▼ 3.2% vs Q4 '25</span></div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="kpi-label" data-i18n="kpi_otd">On-Time Delivery</div>
+          <div class="kpi-value">91.4%</div>
+          <div class="kpi-sub"><span class="badge-up" data-i18n="kpi_otd_delta">▲ 1.8% vs Q4 '25</span></div>
+        </div>
+        <div class="kpi-card orange">
+          <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+          <div class="kpi-label" data-i18n="kpi_invoices">Invoice Discrepancies</div>
+          <div class="kpi-value">3</div>
+          <div class="kpi-sub"><span data-i18n="kpi_invoices_sub">€ 1.240 pending review</span></div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+          <div class="kpi-label" data-i18n="kpi_claims">Damage Claims</div>
+          <div class="kpi-value">7</div>
+          <div class="kpi-sub"><span class="badge-down" data-i18n="kpi_claims_delta">▲ 2 vs Q4 '25</span></div>
+        </div>
+      </div>
+
+      <div class="three-col">
+        <!-- Cost by Carrier -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" data-i18n="chart_cost_carrier">Cost by Carrier</div>
+              <div class="card-sub" data-i18n="chart_cost_carrier_sub">Q1 2026 · all destinations</div>
+            </div>
+            <span class="card-action" data-i18n="card_action_detail">View detail →</span>
+          </div>
+          <div class="card-body">
+            <div class="bar-chart">
+              <div class="bar-col">
+                <div class="bar-val">€41K</div>
+                <div class="bar" style="height:80px;background:var(--accent2);opacity:0.85;"></div>
+                <div class="bar-label">GLS</div>
+              </div>
+              <div class="bar-col">
+                <div class="bar-val">€31K</div>
+                <div class="bar" style="height:60px;background:var(--accent2);opacity:0.65;"></div>
+                <div class="bar-label">Kuipers</div>
+              </div>
+              <div class="bar-col">
+                <div class="bar-val">€27K</div>
+                <div class="bar" style="height:52px;background:var(--accent2);opacity:0.55;"></div>
+                <div class="bar-label">Heppner</div>
+              </div>
+              <div class="bar-col">
+                <div class="bar-val">€22K</div>
+                <div class="bar" style="height:43px;background:var(--accent2);opacity:0.45;"></div>
+                <div class="bar-label">GEODIS</div>
+              </div>
+              <div class="bar-col">
+                <div class="bar-val">€15K</div>
+                <div class="bar" style="height:29px;background:var(--accent2);opacity:0.4;"></div>
+                <div class="bar-label">Kennis</div>
+              </div>
+              <div class="bar-col">
+                <div class="bar-val">€12K</div>
+                <div class="bar" style="height:23px;background:var(--accent2);opacity:0.35;"></div>
+                <div class="bar-label">Other</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delivery Rate Ring -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" data-i18n="chart_delivery">Delivery Rate</div>
+              <div class="card-sub" data-i18n="chart_delivery_sub">Top carriers this quarter</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="ring-wrap" style="justify-content:space-around;">
+              <div class="ring-item">
+                <svg class="ring-svg" width="62" height="62" viewBox="0 0 62 62">
+                  <circle class="ring-bg" cx="31" cy="31" r="26"/>
+                  <circle class="ring-fg" cx="31" cy="31" r="26" stroke="#16a34a" stroke-dasharray="163" stroke-dashoffset="14"/>
+                </svg>
+                <div class="ring-val">91%</div>
+                <div class="ring-label">GLS</div>
+              </div>
+              <div class="ring-item">
+                <svg class="ring-svg" width="62" height="62" viewBox="0 0 62 62">
+                  <circle class="ring-bg" cx="31" cy="31" r="26"/>
+                  <circle class="ring-fg" cx="31" cy="31" r="26" stroke="#2563eb" stroke-dasharray="163" stroke-dashoffset="26"/>
+                </svg>
+                <div class="ring-val">84%</div>
+                <div class="ring-label">Heppner</div>
+              </div>
+              <div class="ring-item">
+                <svg class="ring-svg" width="62" height="62" viewBox="0 0 62 62">
+                  <circle class="ring-bg" cx="31" cy="31" r="26"/>
+                  <circle class="ring-fg" cx="31" cy="31" r="26" stroke="#d97706" stroke-dasharray="163" stroke-dashoffset="49"/>
+                </svg>
+                <div class="ring-val">70%</div>
+                <div class="ring-label">GEODIS</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Shipments + Invoices -->
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" data-i18n="recent_shipments">Recent Shipments</div>
+              <div class="card-sub" data-i18n="recent_shipments_sub">Last 7 days</div>
+            </div>
+            <span class="card-action" data-i18n="card_action_all">All shipments →</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="th_ref">Reference</th>
+                  <th data-i18n="th_carrier">Carrier</th>
+                  <th data-i18n="th_dest">Destination</th>
+                  <th data-i18n="th_status">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>TR-2026-0412</td><td>GLS</td><td>🇫🇷 France</td><td><span class="pill green" data-i18n="status_delivered">Delivered</span></td></tr>
+                <tr><td>TR-2026-0411</td><td>Heppner</td><td>🇪🇸 Spain (Zone C)</td><td><span class="pill green" data-i18n="status_delivered">Delivered</span></td></tr>
+                <tr><td>TR-2026-0410</td><td>Kuipers</td><td>🇬🇷 Greece</td><td><span class="pill orange" data-i18n="status_transit">In Transit</span></td></tr>
+                <tr><td>TR-2026-0409</td><td>GEODIS</td><td>🇧🇪 Belgium</td><td><span class="pill orange" data-i18n="status_transit">In Transit</span></td></tr>
+                <tr><td>TR-2026-0408</td><td>GLS</td><td>🇩🇪 Germany</td><td><span class="pill red" data-i18n="status_delayed">Delayed</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" data-i18n="invoice_check">Invoice Verification</div>
+              <div class="card-sub" data-i18n="invoice_check_sub">Automated match · billed vs. calculated</div>
+            </div>
+            <span class="card-action" data-i18n="card_action_all">All →</span>
+          </div>
+          <div class="card-body">
+            <div class="invoice-list">
+              <div class="invoice-row">
+                <div class="invoice-icon ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <div class="invoice-info">
+                  <div class="invoice-ref">GLS · INV-26-0341</div>
+                  <div class="invoice-meta">TR-2026-0412 · France · 3 pkgs</div>
+                </div>
+                <div class="invoice-amount">
+                  <div class="invoice-charged">€ 87,40</div>
+                  <div class="invoice-diff ok" data-i18n="inv_match">✓ Match</div>
+                </div>
+              </div>
+              <div class="invoice-row">
+                <div class="invoice-icon warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+                <div class="invoice-info">
+                  <div class="invoice-ref">Heppner · INV-26-0218</div>
+                  <div class="invoice-meta">TR-2026-0411 · Spain Zone C · 2 pallets</div>
+                </div>
+                <div class="invoice-amount">
+                  <div class="invoice-charged">€ 624,00</div>
+                  <div class="invoice-diff err" data-i18n="inv_diff">▲ € 45,00 overcharge</div>
+                </div>
+              </div>
+              <div class="invoice-row">
+                <div class="invoice-icon err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+                <div class="invoice-info">
+                  <div class="invoice-ref">GEODIS · INV-26-0199</div>
+                  <div class="invoice-meta">TR-2026-0409 · Belgium · home delivery</div>
+                </div>
+                <div class="invoice-amount">
+                  <div class="invoice-charged">€ 312,60</div>
+                  <div class="invoice-diff err" data-i18n="inv_dispute">✗ Disputed · € 67,50</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SHIPMENTS PAGE ═══ -->
+    <div id="page-shipments" class="page">
+      <div class="page-header">
+        <h1 data-i18n="ship_title">Shipments</h1>
+        <p data-i18n="ship_sub">All outbound transport movements · national and international</p>
+      </div>
+      <div class="card">
+        <div class="tab-bar">
+          <div class="tab active" data-i18n="tab_all">All</div>
+          <div class="tab" data-i18n="tab_national">National</div>
+          <div class="tab" data-i18n="tab_intl">International</div>
+          <div class="tab" data-i18n="tab_delayed">Delayed</div>
+        </div>
+        <div class="search-bar">
+          <input class="search-input" type="text" data-placeholder-en="Search by reference, carrier or destination…" data-placeholder-nl="Zoek op referentie, vervoerder of bestemming…" placeholder="Search by reference, carrier or destination…"/>
+          <button class="filter-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <span data-i18n="btn_filter">Filter</span>
+          </button>
+          <button class="filter-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="btn_export">Export</span>
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_ref">Reference</th>
+                <th data-i18n="th_date">Date</th>
+                <th data-i18n="th_carrier">Carrier</th>
+                <th data-i18n="th_dest">Destination</th>
+                <th data-i18n="th_ldm">Load meters</th>
+                <th data-i18n="th_weight">Weight (kg)</th>
+                <th data-i18n="th_cost">Cost</th>
+                <th data-i18n="th_eta">ETA</th>
+                <th data-i18n="th_status">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>TR-2026-0412</td><td>21 Mar</td><td>GLS</td><td>🇫🇷 France</td><td>0.4</td><td>82</td><td>€ 87,40</td><td>22 Mar</td><td><span class="pill green" data-i18n="status_delivered">Delivered</span></td></tr>
+              <tr><td>TR-2026-0411</td><td>20 Mar</td><td>Heppner</td><td>🇪🇸 Spain · Zone C</td><td>2.0</td><td>480</td><td>€ 579,00</td><td>24 Mar</td><td><span class="pill green" data-i18n="status_delivered">Delivered</span></td></tr>
+              <tr><td>TR-2026-0410</td><td>20 Mar</td><td>Kuipers</td><td>🇬🇷 Greece</td><td>4.2</td><td>960</td><td>€ 3.141,60</td><td>28 Mar</td><td><span class="pill orange" data-i18n="status_transit">In Transit</span></td></tr>
+              <tr><td>TR-2026-0409</td><td>19 Mar</td><td>GEODIS / NE</td><td>🇧🇪 Belgium</td><td>0.8</td><td>145</td><td>€ 245,10</td><td>21 Mar</td><td><span class="pill orange" data-i18n="status_transit">In Transit</span></td></tr>
+              <tr><td>TR-2026-0408</td><td>18 Mar</td><td>GLS</td><td>🇩🇪 Germany · Zone 3</td><td>1.2</td><td>310</td><td>€ 198,20</td><td>20 Mar</td><td><span class="pill red" data-i18n="status_delayed">Delayed</span></td></tr>
+              <tr><td>TR-2026-0407</td><td>17 Mar</td><td>Kuipers</td><td>🇵🇹 Portugal</td><td>3.5</td><td>820</td><td>€ 1.484,30</td><td>22 Mar</td><td><span class="pill green" data-i18n="status_delivered">Delivered</span></td></tr>
+              <tr><td>TR-2026-0406</td><td>17 Mar</td><td>Kennis</td><td>🇳🇱 Netherlands</td><td>0.6</td><td>125</td><td>€ 92,50</td><td>18 Mar</td><td><span class="pill green" data-i18n="status_delivered">Delivered</span></td></tr>
+              <tr><td>TR-2026-0405</td><td>16 Mar</td><td>FedEx</td><td>🇬🇧 UK</td><td>0.2</td><td>38</td><td>€ 64,80</td><td>19 Mar</td><td><span class="pill green" data-i18n="status_delivered">Delivered</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ INVOICES PAGE ═══ -->
+    <div id="page-invoices" class="page">
+      <div class="page-header">
+        <h1 data-i18n="inv_title">Invoice Verification</h1>
+        <p data-i18n="inv_sub">Automated matching of billed vs. calculated transport costs</p>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card green">
+          <div class="kpi-label" data-i18n="inv_kpi_matched">Matched</div>
+          <div class="kpi-value">84</div>
+          <div class="kpi-sub" data-i18n="inv_kpi_matched_sub">invoices auto-approved</div>
+        </div>
+        <div class="kpi-card orange">
+          <div class="kpi-label" data-i18n="inv_kpi_review">Under Review</div>
+          <div class="kpi-value">3</div>
+          <div class="kpi-sub" data-i18n="inv_kpi_review_sub">discrepancies found</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label" data-i18n="inv_kpi_saved">Recovered</div>
+          <div class="kpi-value">€ 2.340</div>
+          <div class="kpi-sub" data-i18n="inv_kpi_saved_sub">this quarter</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label" data-i18n="inv_kpi_pending">Pending</div>
+          <div class="kpi-value">€ 1.240</div>
+          <div class="kpi-sub" data-i18n="inv_kpi_pending_sub">awaiting resolution</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" data-i18n="inv_discrepancies">Discrepancies — Action Required</div>
+            <div class="card-sub" data-i18n="inv_disc_sub">Invoices where billed amount differs from calculated rate</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_invoice">Invoice</th>
+                <th data-i18n="th_carrier">Carrier</th>
+                <th data-i18n="th_shipment">Shipment</th>
+                <th data-i18n="th_billed">Billed</th>
+                <th data-i18n="th_calculated">Calculated</th>
+                <th data-i18n="th_diff">Difference</th>
+                <th data-i18n="th_reason">Reason</th>
+                <th data-i18n="th_action">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>INV-26-0218</td><td>Heppner</td><td>TR-2026-0411</td><td>€ 624,00</td><td>€ 579,00</td>
+                <td style="color:var(--danger);font-weight:700;">▲ € 45,00</td>
+                <td data-i18n="inv_reason_surcharge">Unauth. summer surcharge</td>
+                <td><span class="pill orange" data-i18n="inv_act_dispute">Dispute</span></td>
+              </tr>
+              <tr>
+                <td>INV-26-0199</td><td>GEODIS</td><td>TR-2026-0409</td><td>€ 312,60</td><td>€ 245,10</td>
+                <td style="color:var(--danger);font-weight:700;">▲ € 67,50</td>
+                <td data-i18n="inv_reason_weight">Wrong weight class</td>
+                <td><span class="pill red" data-i18n="inv_act_escalate">Escalate</span></td>
+              </tr>
+              <tr>
+                <td>INV-26-0187</td><td>GLS</td><td>TR-2026-0403</td><td>€ 214,80</td><td>€ 187,30</td>
+                <td style="color:var(--danger);font-weight:700;">▲ € 27,50</td>
+                <td data-i18n="inv_reason_island">Remote area surcharge</td>
+                <td><span class="pill orange" data-i18n="inv_act_dispute">Dispute</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ VENDOR RATING PAGE ═══ -->
+    <div id="page-vendors" class="page">
+      <div class="page-header">
+        <h1 data-i18n="vr_title">Vendor Rating</h1>
+        <p data-i18n="vr_sub">Objective performance scoring of all 8 active carriers</p>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" data-i18n="vr_scorecard">Carrier Scorecard · Q1 2026</div>
+            <div class="card-sub" data-i18n="vr_scorecard_sub">OTD = On-Time Delivery · DEL = Delivery Rate · DMG = Damage % · RSP = Responsiveness</div>
+          </div>
+          <span class="card-action" data-i18n="vr_export">Export PDF →</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_carrier">Carrier</th>
+                <th data-i18n="th_otd">OTD %</th>
+                <th data-i18n="th_del">Delivery Rate</th>
+                <th data-i18n="th_dmg">Damage %</th>
+                <th data-i18n="th_rsp">Responsiveness</th>
+                <th data-i18n="th_overall">Overall Score</th>
+                <th data-i18n="th_trend">Trend</th>
+                <th data-i18n="th_status">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>GLS</td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill good" style="width:91%"></div></div><span class="score-val">91%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill good" style="width:94%"></div></div><span class="score-val">94%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill good" style="width:98%"></div></div><span class="score-val">0.8%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill good" style="width:88%"></div></div><span class="score-val">88%</span></div></td>
+                <td><strong>8.9 / 10</strong></td>
+                <td style="color:var(--success);">▲ +0.4</td>
+                <td><span class="pill green" data-i18n="vr_preferred">Preferred</span></td>
+              </tr>
+              <tr>
+                <td>Kuipers</td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill good" style="width:88%"></div></div><span class="score-val">88%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill good" style="width:90%"></div></div><span class="score-val">90%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill good" style="width:96%"></div></div><span class="score-val">1.1%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill good" style="width:82%"></div></div><span class="score-val">82%</span></div></td>
+                <td><strong>8.4 / 10</strong></td>
+                <td style="color:var(--success);">▲ +0.2</td>
+                <td><span class="pill green" data-i18n="vr_preferred">Preferred</span></td>
+              </tr>
+              <tr>
+                <td>Heppner</td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill mid" style="width:84%"></div></div><span class="score-val">84%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill mid" style="width:86%"></div></div><span class="score-val">86%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill mid" style="width:94%"></div></div><span class="score-val">1.8%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill mid" style="width:75%"></div></div><span class="score-val">75%</span></div></td>
+                <td><strong>7.5 / 10</strong></td>
+                <td style="color:var(--text3);">→ 0.0</td>
+                <td><span class="pill orange" data-i18n="vr_monitor">Monitor</span></td>
+              </tr>
+              <tr>
+                <td>GEODIS / NE</td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill mid" style="width:70%"></div></div><span class="score-val">70%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill bad" style="width:72%"></div></div><span class="score-val">72%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill bad" style="width:88%"></div></div><span class="score-val">3.4%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill bad" style="width:62%"></div></div><span class="score-val">62%</span></div></td>
+                <td><strong>5.9 / 10</strong></td>
+                <td style="color:var(--danger);">▼ -0.6</td>
+                <td><span class="pill red" data-i18n="vr_review">Review</span></td>
+              </tr>
+              <tr>
+                <td>Kennis</td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill good" style="width:89%"></div></div><span class="score-val">89%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill good" style="width:92%"></div></div><span class="score-val">92%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill good" style="width:97%"></div></div><span class="score-val">1.0%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill good" style="width:85%"></div></div><span class="score-val">85%</span></div></td>
+                <td><strong>8.5 / 10</strong></td>
+                <td style="color:var(--success);">▲ +0.3</td>
+                <td><span class="pill green" data-i18n="vr_preferred">Preferred</span></td>
+              </tr>
+              <tr>
+                <td>FedEx</td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill good" style="width:93%"></div></div><span class="score-val">93%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill good" style="width:95%"></div></div><span class="score-val">95%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill good" style="width:99%"></div></div><span class="score-val">0.4%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill good" style="width:90%"></div></div><span class="score-val">90%</span></div></td>
+                <td><strong>9.2 / 10</strong></td>
+                <td style="color:var(--success);">▲ +0.1</td>
+                <td><span class="pill green" data-i18n="vr_preferred">Preferred</span></td>
+              </tr>
+              <tr>
+                <td>Agnes Cond.</td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill mid" style="width:80%"></div></div><span class="score-val">80%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill mid" style="width:83%"></div></div><span class="score-val">83%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill mid" style="width:93%"></div></div><span class="score-val">2.1%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill mid" style="width:78%"></div></div><span class="score-val">78%</span></div></td>
+                <td><strong>7.2 / 10</strong></td>
+                <td style="color:var(--text3);">→ -0.1</td>
+                <td><span class="pill orange" data-i18n="vr_monitor">Monitor</span></td>
+              </tr>
+              <tr>
+                <td>NE Distriservice</td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill mid" style="width:82%"></div></div><span class="score-val">82%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill mid" style="width:85%"></div></div><span class="score-val">85%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill mid" style="width:95%"></div></div><span class="score-val">1.5%</span></div></td>
+                <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill good" style="width:80%"></div></div><span class="score-val">80%</span></div></td>
+                <td><strong>7.7 / 10</strong></td>
+                <td style="color:var(--success);">▲ +0.2</td>
+                <td><span class="pill orange" data-i18n="vr_monitor">Monitor</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ RATE MANAGEMENT PAGE ═══ -->
+    <div id="page-rates" class="page">
+      <div class="page-header">
+        <h1 data-i18n="rm_title">Rate Management</h1>
+        <p data-i18n="rm_sub">Carrier tariffs, surcharges, and load meter pricing per destination</p>
+      </div>
+      <div class="alert-bar info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span data-i18n="rm_alert">Kennis rate increase (+4.7% NL/BE, +4.0% FR) effective 1 Jan 2026. Road tolls surcharge expected 1 Jul 2026.</span>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title" data-i18n="rm_calculator">Load Meter Cost Calculator</div>
+        </div>
+        <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div>
+            <div style="margin-bottom:14px;">
+              <label style="font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;" data-i18n="calc_carrier">Carrier</label>
+              <select style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);">
+                <option>GLS</option><option>Kuipers Logistics</option><option>Heppner</option><option>GEODIS / NE Distriservice</option><option>Kennis</option><option>FedEx</option>
+              </select>
+            </div>
+            <div style="margin-bottom:14px;">
+              <label style="font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;" data-i18n="calc_dest">Destination Country</label>
+              <select style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);">
+                <option>🇳🇱 Netherlands</option><option>🇧🇪 Belgium</option><option>🇩🇪 Germany</option><option>🇫🇷 France</option><option>🇪🇸 Spain</option><option>🇵🇹 Portugal</option><option>🇬🇷 Greece</option>
+              </select>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+              <div>
+                <label style="font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;" data-i18n="calc_ldm">Load meters</label>
+                <input type="number" value="2.4" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;"/>
+              </div>
+              <div>
+                <label style="font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;" data-i18n="calc_weight">Weight (kg)</label>
+                <input type="number" value="540" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;"/>
+              </div>
+            </div>
+            <button style="width:100%;padding:10px;background:var(--accent2);color:#fff;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;" data-i18n="calc_btn">Calculate Rate</button>
+          </div>
+          <div style="background:var(--surface2);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:12px;">
+            <div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;" data-i18n="calc_result">Calculated Result</div>
+            <div style="font-family:'Syne',sans-serif;font-size:34px;font-weight:800;color:var(--accent);">€ 847,20</div>
+            <div style="font-size:12px;color:var(--text2);">
+              <div>Base rate: € 724,00</div>
+              <div>Fuel surcharge (7.5%): € 54,30</div>
+              <div>CO₂ levy (2.4 ldm): € 28,80</div>
+              <div style="font-weight:700;color:var(--text);border-top:1px solid var(--border);margin-top:6px;padding-top:6px;">Total: € 847,20</div>
+            </div>
+            <div style="font-size:11px;color:var(--text3);" data-i18n="calc_note">* Rate based on Jan 2026 tariff card. Verify against actual invoice.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CARRIER SELECTION PAGE ═══ -->
+    <div id="page-selection" class="page">
+      <div class="page-header">
+        <h1 data-i18n="cs_title">Carrier Selection Advisor</h1>
+        <p data-i18n="cs_sub">Enter shipment details — all carriers are compared in real time using actual 2026 tariff cards</p>
+      </div>
+
+      <!-- INPUT FORM -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <div class="card-title" data-i18n="cs_params">📦 New Shipment Details</div>
+          <div class="card-sub" data-i18n="cs_params_sub">Based on Trendiy carrier tariff cards Jan 2026</div>
+        </div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:14px;align-items:end;">
+            <div>
+              <label class="cs-label" data-i18n="cs_dest_country">Destination Country</label>
+              <select id="cs-country" style="width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);">
+                <option value="NL">🇳🇱 Netherlands</option>
+                <option value="BE">🇧🇪 Belgium</option>
+                <option value="DE">🇩🇪 Germany</option>
+                <option value="FR">🇫🇷 France</option>
+                <option value="ES">🇪🇸 Spain</option>
+                <option value="PT">🇵🇹 Portugal</option>
+                <option value="GR">🇬🇷 Greece</option>
+                <option value="GB">🇬🇧 United Kingdom</option>
+                <option value="IT">🇮🇹 Italy</option>
+              </select>
+            </div>
+            <div>
+              <label class="cs-label" data-i18n="cs_ldm">Load Meters</label>
+              <input id="cs-ldm" type="number" value="2.4" min="0.1" max="13.6" step="0.1" style="width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);"/>
+            </div>
+            <div>
+              <label class="cs-label" data-i18n="cs_weight">Weight (kg)</label>
+              <input id="cs-weight" type="number" value="520" min="1" step="10" style="width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);"/>
+            </div>
+            <div>
+              <label class="cs-label" data-i18n="cs_delivery_type">Delivery Type</label>
+              <select id="cs-delivery" style="width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);">
+                <option value="depot" data-i18n="cs_depot">Depot</option>
+                <option value="home" data-i18n="cs_home">Home delivery</option>
+              </select>
+            </div>
+            <div>
+              <button onclick="runComparison()" style="width:100%;padding:9px 16px;background:var(--accent2);color:#fff;border:none;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span data-i18n="cs_compare">Compare All</span>
+              </button>
+            </div>
+          </div>
+          <!-- Optional surcharges -->
+          <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;gap:20px;flex-wrap:wrap;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);cursor:pointer;">
+              <input type="checkbox" id="cs-island" style="cursor:pointer;"> <span data-i18n="cs_island">Island / remote area</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);cursor:pointer;">
+              <input type="checkbox" id="cs-nonconv" style="cursor:pointer;"> <span data-i18n="cs_nonconv">Non-conveyable goods</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);cursor:pointer;">
+              <input type="checkbox" id="cs-saturday" style="cursor:pointer;"> <span data-i18n="cs_saturday">Saturday delivery</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);cursor:pointer;">
+              <input type="checkbox" id="cs-summer" style="cursor:pointer;"> <span data-i18n="cs_summer">Peak season (May–Aug)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTS AREA -->
+      <div id="cs-results-area" style="display:none;">
+
+        <!-- WINNER BANNER -->
+        <div id="cs-winner-banner" style="background:linear-gradient(135deg,#1a3f6f 0%,#2563eb 100%);border-radius:14px;padding:22px 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 20px rgba(37,99,235,0.25);">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px;" data-i18n="cs_best_offer">✦ Best Offer — Lowest Cost</div>
+            <div id="cs-winner-name" style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;"></div>
+            <div id="cs-winner-sub" style="font-size:12px;color:rgba(255,255,255,0.7);margin-top:3px;"></div>
+          </div>
+          <div style="text-align:right;">
+            <div id="cs-winner-price" style="font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:#fff;"></div>
+            <div id="cs-winner-save" style="font-size:12px;color:#86efac;font-weight:600;margin-top:2px;"></div>
+          </div>
+        </div>
+
+        <!-- FULL COMPARISON TABLE -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" data-i18n="cs_all_carriers">All Carrier Quotes</div>
+              <div id="cs-route-label" class="card-sub" style="font-size:11px;color:var(--text3);"></div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span style="font-size:11px;color:var(--text3);" data-i18n="cs_sort_by">Sort:</span>
+              <select id="cs-sort" onchange="sortResults()" style="padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:12px;">
+                <option value="cost" data-i18n="cs_sort_cost">Lowest Cost</option>
+                <option value="score" data-i18n="cs_sort_score">Best Score</option>
+                <option value="speed" data-i18n="cs_sort_speed">Fastest</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="cs-table">
+              <thead>
+                <tr>
+                  <th style="width:28px;">#</th>
+                  <th data-i18n="th_carrier">Carrier</th>
+                  <th data-i18n="cs_th_base">Base Rate</th>
+                  <th data-i18n="cs_th_surcharges">Surcharges</th>
+                  <th data-i18n="cs_th_total">Total Cost</th>
+                  <th data-i18n="cs_th_transit">Transit</th>
+                  <th data-i18n="cs_th_score">Vendor Score</th>
+                  <th data-i18n="cs_th_coverage">Coverage</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="cs-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BREAKDOWN PANEL (shown on select) -->
+        <div id="cs-breakdown" style="display:none;margin-top:16px;">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" id="cs-breakdown-title">Cost Breakdown</div>
+              <span style="cursor:pointer;font-size:18px;color:var(--text3);" onclick="document.getElementById('cs-breakdown').style.display='none'">✕</span>
+            </div>
+            <div class="card-body" id="cs-breakdown-body"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div id="cs-empty" style="text-align:center;padding:60px 20px;">
+        <div style="font-size:48px;margin-bottom:12px;">🚚</div>
+        <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px;" data-i18n="cs_empty_title">Ready to compare carriers</div>
+        <div style="font-size:13px;color:var(--text3);" data-i18n="cs_empty_sub">Fill in the shipment details above and click "Compare All" to see live quotes from all 8 carriers.</div>
+      </div>
+    </div>
+
+    <!-- ═══ REPORTS PAGE ═══ -->
+    <div id="page-reports" class="page">
+      <div class="page-header">
+        <h1 data-i18n="rep_title">Reports</h1>
+        <p data-i18n="rep_sub">Quarterly analysis and management reporting for transport control</p>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" data-i18n="rep_timeline">Project Timeline</div>
+          </div>
+          <div class="card-body">
+            <div class="timeline">
+              <div class="timeline-item">
+                <div class="tl-dot-col"><div class="tl-dot ok"></div><div class="tl-line"></div></div>
+                <div class="tl-content">
+                  <div class="tl-title" data-i18n="tl_1a">Phase 1A · Data Inventory & ERP Export</div>
+                  <div class="tl-meta" data-i18n="tl_1a_meta">Completed · Jan 2026</div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="tl-dot-col"><div class="tl-dot ok"></div><div class="tl-line"></div></div>
+                <div class="tl-content">
+                  <div class="tl-title" data-i18n="tl_1b">Phase 1B · Power BI Dashboard (PoC)</div>
+                  <div class="tl-meta" data-i18n="tl_1b_meta">Completed · Feb–Mar 2026</div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="tl-dot-col"><div class="tl-dot warn"></div><div class="tl-line"></div></div>
+                <div class="tl-content">
+                  <div class="tl-title" data-i18n="tl_1c">Phase 1C · PoC Evaluation & Go/No-Go</div>
+                  <div class="tl-meta" data-i18n="tl_1c_meta">In Progress · Mar 2026</div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="tl-dot-col"><div class="tl-dot" style="background:var(--border)"></div><div class="tl-line"></div></div>
+                <div class="tl-content">
+                  <div class="tl-title" data-i18n="tl_2a">Phase 2A · TMS Vendor Selection</div>
+                  <div class="tl-meta" data-i18n="tl_2a_meta">Planned · Apr–May 2026</div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="tl-dot-col"><div class="tl-dot" style="background:var(--border)"></div><div class="tl-line"></div></div>
+                <div class="tl-content">
+                  <div class="tl-title" data-i18n="tl_2b">Phase 2B · TMS Implementation & ERP Link</div>
+                  <div class="tl-meta" data-i18n="tl_2b_meta">Planned · May–Jul 2026</div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="tl-dot-col"><div class="tl-dot" style="background:var(--border)"></div></div>
+                <div class="tl-content">
+                  <div class="tl-title" data-i18n="tl_2c">Phase 2C · Training & Go-Live</div>
+                  <div class="tl-meta" data-i18n="tl_2c_meta">Planned · Aug–Sep 2026</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" data-i18n="rep_roi">ROI Summary</div>
+          </div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;justify-content:space-between;padding:10px;background:var(--success-light);border-radius:8px;">
+                <span style="font-size:12px;font-weight:600;color:var(--success);" data-i18n="roi_transport_savings">Transport cost savings (est.)</span>
+                <span style="font-size:13px;font-weight:700;color:var(--success);">€ 20K – 40K/yr</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:10px;background:var(--success-light);border-radius:8px;">
+                <span style="font-size:12px;font-weight:600;color:var(--success);" data-i18n="roi_invoice_savings">Invoice error recovery</span>
+                <span style="font-size:13px;font-weight:700;color:var(--success);">€ 5K – 10K/yr</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:10px;background:var(--success-light);border-radius:8px;">
+                <span style="font-size:12px;font-weight:600;color:var(--success);" data-i18n="roi_time_savings">Time savings logistics team</span>
+                <span style="font-size:13px;font-weight:700;color:var(--success);">€ 3K – 6K/yr</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:10px;background:var(--danger-light);border-radius:8px;">
+                <span style="font-size:12px;font-weight:600;color:var(--danger);" data-i18n="roi_investment">Total investment (yr 1)</span>
+                <span style="font-size:13px;font-weight:700;color:var(--danger);">€ 27K – 47K</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:12px;background:var(--accent-light);border-radius:8px;">
+                <span style="font-size:12px;font-weight:700;color:var(--accent2);" data-i18n="roi_payback">Estimated payback period</span>
+                <span style="font-size:14px;font-weight:800;color:var(--accent2);">12 – 20 months</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ─── i18n ───
+const translations = {
+  en: {
+    nav_overview: "Overview", nav_dashboard: "Dashboard", nav_shipments: "Shipments",
+    nav_invoices: "Invoices", nav_carriers: "Carriers", nav_vendor_rating: "Vendor Rating",
+    nav_rates: "Rate Management", nav_selection: "Carrier Selection",
+    nav_analytics: "Analytics", nav_reports: "Reports",
+    sidebar_footer: "ERP sync: <strong>Today 07:45</strong>",
+    dash_title: "Transport Overview", dash_sub: "Monitoring costs, delivery performance and carrier quality · Trendiy B.V.",
+    period_q1: "Q1 2026 · Jan – Mar",
+    alert_invoices: "<strong>3 invoice discrepancies</strong> detected this week — review required in the Invoices module.",
+    kpi_cost: "Total Transport Cost", kpi_cost_delta: "▼ 3.2% vs Q4 '25",
+    kpi_otd: "On-Time Delivery", kpi_otd_delta: "▲ 1.8% vs Q4 '25",
+    kpi_invoices: "Invoice Discrepancies", kpi_invoices_sub: "€ 1.240 pending review",
+    kpi_claims: "Damage Claims", kpi_claims_delta: "▲ 2 vs Q4 '25",
+    chart_cost_carrier: "Cost by Carrier", chart_cost_carrier_sub: "Q1 2026 · all destinations",
+    card_action_detail: "View detail →", card_action_all: "All →",
+    chart_delivery: "Delivery Rate", chart_delivery_sub: "Top carriers this quarter",
+    recent_shipments: "Recent Shipments", recent_shipments_sub: "Last 7 days",
+    th_ref: "Reference", th_carrier: "Carrier", th_dest: "Destination", th_status: "Status",
+    th_date: "Date", th_ldm: "Load meters", th_weight: "Weight (kg)", th_cost: "Cost", th_eta: "ETA",
+    th_invoice: "Invoice", th_shipment: "Shipment", th_billed: "Billed", th_calculated: "Calculated",
+    th_diff: "Difference", th_reason: "Reason", th_action: "Action",
+    th_otd: "OTD %", th_del: "Delivery Rate", th_dmg: "Damage %", th_rsp: "Responsiveness",
+    th_overall: "Overall Score", th_trend: "Trend",
+    status_delivered: "Delivered", status_transit: "In Transit", status_delayed: "Delayed",
+    invoice_check: "Invoice Verification", invoice_check_sub: "Automated match · billed vs. calculated",
+    inv_match: "✓ Match", inv_diff: "▲ € 45,00 overcharge", inv_dispute: "✗ Disputed · € 67,50",
+    ship_title: "Shipments", ship_sub: "All outbound transport movements · national and international",
+    tab_all: "All", tab_national: "National", tab_intl: "International", tab_delayed: "Delayed",
+    btn_filter: "Filter", btn_export: "Export",
+    inv_title: "Invoice Verification", inv_sub: "Automated matching of billed vs. calculated transport costs",
+    inv_kpi_matched: "Matched", inv_kpi_matched_sub: "invoices auto-approved",
+    inv_kpi_review: "Under Review", inv_kpi_review_sub: "discrepancies found",
+    inv_kpi_saved: "Recovered", inv_kpi_saved_sub: "this quarter",
+    inv_kpi_pending: "Pending", inv_kpi_pending_sub: "awaiting resolution",
+    inv_discrepancies: "Discrepancies — Action Required", inv_disc_sub: "Invoices where billed amount differs from calculated rate",
+    inv_reason_surcharge: "Unauth. summer surcharge", inv_reason_weight: "Wrong weight class",
+    inv_reason_island: "Remote area surcharge", inv_act_dispute: "Dispute", inv_act_escalate: "Escalate",
+    vr_title: "Vendor Rating", vr_sub: "Objective performance scoring of all 8 active carriers",
+    vr_scorecard: "Carrier Scorecard · Q1 2026",
+    vr_scorecard_sub: "OTD = On-Time Delivery · DEL = Delivery Rate · DMG = Damage % · RSP = Responsiveness",
+    vr_export: "Export PDF →", vr_preferred: "Preferred", vr_monitor: "Monitor", vr_review: "Review",
+    rm_title: "Rate Management", rm_sub: "Carrier tariffs, surcharges, and load meter pricing per destination",
+    rm_alert: "Kennis rate increase (+4.7% NL/BE, +4.0% FR) effective 1 Jan 2026. Road tolls surcharge expected 1 Jul 2026.",
+    rm_calculator: "Load Meter Cost Calculator",
+    calc_carrier: "Carrier", calc_dest: "Destination Country", calc_ldm: "Load meters",
+    calc_weight: "Weight (kg)", calc_btn: "Calculate Rate", calc_result: "Calculated Result",
+    calc_note: "* Rate based on Jan 2026 tariff card. Verify against actual invoice.",
+    cs_title: "Carrier Selection Advisor", cs_sub: "Enter shipment details — all carriers are compared in real time using actual 2026 tariff cards",
+    cs_params: "📦 New Shipment Details", cs_params_sub: "Based on Trendiy carrier tariff cards Jan 2026",
+    cs_dest_country: "Destination Country", cs_ldm: "Load Meters", cs_weight: "Weight (kg)",
+    cs_delivery_type: "Delivery Type", cs_depot: "Depot", cs_home: "Home delivery",
+    cs_island: "Island / remote area", cs_nonconv: "Non-conveyable goods",
+    cs_saturday: "Saturday delivery", cs_summer: "Peak season (May–Aug)",
+    cs_compare: "Compare All",
+    cs_best_offer: "✦ Best Offer — Lowest Cost",
+    cs_all_carriers: "All Carrier Quotes",
+    cs_sort_by: "Sort:", cs_sort_cost: "Lowest Cost", cs_sort_score: "Best Score", cs_sort_speed: "Fastest",
+    cs_th_base: "Base Rate", cs_th_surcharges: "Surcharges", cs_th_total: "Total Cost",
+    cs_th_transit: "Transit", cs_th_score: "Vendor Score", cs_th_coverage: "Coverage",
+    cs_empty_title: "Ready to compare carriers",
+    cs_empty_sub: 'Fill in the shipment details above and click "Compare All" to see live quotes from all 8 carriers.',
+    rep_title: "Reports", rep_sub: "Quarterly analysis and management reporting for transport control",
+    rep_timeline: "Project Timeline", rep_roi: "ROI Summary",
+    tl_1a: "Phase 1A · Data Inventory & ERP Export", tl_1a_meta: "Completed · Jan 2026",
+    tl_1b: "Phase 1B · Power BI Dashboard (PoC)", tl_1b_meta: "Completed · Feb–Mar 2026",
+    tl_1c: "Phase 1C · PoC Evaluation & Go/No-Go", tl_1c_meta: "In Progress · Mar 2026",
+    tl_2a: "Phase 2A · TMS Vendor Selection", tl_2a_meta: "Planned · Apr–May 2026",
+    tl_2b: "Phase 2B · TMS Implementation & ERP Link", tl_2b_meta: "Planned · May–Jul 2026",
+    tl_2c: "Phase 2C · Training & Go-Live", tl_2c_meta: "Planned · Aug–Sep 2026",
+    roi_transport_savings: "Transport cost savings (est.)", roi_invoice_savings: "Invoice error recovery",
+    roi_time_savings: "Time savings logistics team", roi_investment: "Total investment (yr 1)",
+    roi_payback: "Estimated payback period",
+  },
+  nl: {
+    nav_overview: "Overzicht", nav_dashboard: "Dashboard", nav_shipments: "Zendingen",
+    nav_invoices: "Facturen", nav_carriers: "Vervoerders", nav_vendor_rating: "Vendor Rating",
+    nav_rates: "Tariefbeheer", nav_selection: "Vervoerdersselectie",
+    nav_analytics: "Rapportages", nav_reports: "Rapporten",
+    sidebar_footer: "ERP-synchronisatie: <strong>Vandaag 07:45</strong>",
+    dash_title: "Transportoverzicht", dash_sub: "Monitoring van kosten, levertijd en vervoerderskwaliteit · Trendiy B.V.",
+    period_q1: "K1 2026 · Jan – Mrt",
+    alert_invoices: "<strong>3 factuurafwijkingen</strong> gedetecteerd deze week — actie vereist in de module Facturen.",
+    kpi_cost: "Totale Transportkosten", kpi_cost_delta: "▼ 3,2% t.o.v. K4 '25",
+    kpi_otd: "Op Tijd Geleverd", kpi_otd_delta: "▲ 1,8% t.o.v. K4 '25",
+    kpi_invoices: "Factuurafwijkingen", kpi_invoices_sub: "€ 1.240 te controleren",
+    kpi_claims: "Schadeclaims", kpi_claims_delta: "▲ 2 t.o.v. K4 '25",
+    chart_cost_carrier: "Kosten per vervoerder", chart_cost_carrier_sub: "K1 2026 · alle bestemmingen",
+    card_action_detail: "Bekijk detail →", card_action_all: "Alles →",
+    chart_delivery: "Uitlevergraad", chart_delivery_sub: "Topvervoerders dit kwartaal",
+    recent_shipments: "Recente Zendingen", recent_shipments_sub: "Afgelopen 7 dagen",
+    th_ref: "Referentie", th_carrier: "Vervoerder", th_dest: "Bestemming", th_status: "Status",
+    th_date: "Datum", th_ldm: "Laadmeters", th_weight: "Gewicht (kg)", th_cost: "Kosten", th_eta: "Verwachte levering",
+    th_invoice: "Factuur", th_shipment: "Zending", th_billed: "Gefactureerd", th_calculated: "Berekend",
+    th_diff: "Verschil", th_reason: "Reden", th_action: "Actie",
+    th_otd: "OTL %", th_del: "Uitlevergraad", th_dmg: "Schade %", th_rsp: "Responsiviteit",
+    th_overall: "Totaalscore", th_trend: "Trend",
+    status_delivered: "Afgeleverd", status_transit: "Onderweg", status_delayed: "Vertraagd",
+    invoice_check: "Factuurcontrole", invoice_check_sub: "Automatische matching · gefactureerd vs. berekend",
+    inv_match: "✓ Klopt", inv_diff: "▲ € 45,00 te veel", inv_dispute: "✗ Betwist · € 67,50",
+    ship_title: "Zendingen", ship_sub: "Alle uitgaande transportbewegingen · nationaal en internationaal",
+    tab_all: "Alles", tab_national: "Nationaal", tab_intl: "Internationaal", tab_delayed: "Vertraagd",
+    btn_filter: "Filter", btn_export: "Exporteer",
+    inv_title: "Factuurcontrole", inv_sub: "Automatische matching van gefactureerde vs. berekende transportkosten",
+    inv_kpi_matched: "Goedgekeurd", inv_kpi_matched_sub: "facturen automatisch goedgekeurd",
+    inv_kpi_review: "In Beoordeling", inv_kpi_review_sub: "afwijkingen gevonden",
+    inv_kpi_saved: "Teruggevorderd", inv_kpi_saved_sub: "dit kwartaal",
+    inv_kpi_pending: "Openstaand", inv_kpi_pending_sub: "wacht op afhandeling",
+    inv_discrepancies: "Afwijkingen — Actie Vereist", inv_disc_sub: "Facturen waarbij het gefactureerde bedrag afwijkt van de berekende tarieven",
+    inv_reason_surcharge: "Onauth. zomertoeslag", inv_reason_weight: "Verkeerde gewichtsklasse",
+    inv_reason_island: "Toeslag afgelegen gebied", inv_act_dispute: "Betwisten", inv_act_escalate: "Escaleren",
+    vr_title: "Vendor Rating", vr_sub: "Objectieve prestatiebeoordeling van alle 8 actieve vervoerders",
+    vr_scorecard: "Vervoerdersscorecard · K1 2026",
+    vr_scorecard_sub: "OTL = Op Tijd Leveren · UIT = Uitlevergraad · SCH = Schade % · RSP = Responsiviteit",
+    vr_export: "Exporteer PDF →", vr_preferred: "Voorkeur", vr_monitor: "Monitor", vr_review: "Herzien",
+    rm_title: "Tariefbeheer", rm_sub: "Vervoerderstarieven, toeslagen en laadmeterprijzen per bestemming",
+    rm_alert: "Kennis tariefverhoging (+4,7% NL/BE, +4,0% FR) van kracht per 1 jan 2026. Vrachtwagenheffing verwacht per 1 jul 2026.",
+    rm_calculator: "Laadmeter Kostencalculator",
+    calc_carrier: "Vervoerder", calc_dest: "Bestemmingsland", calc_ldm: "Laadmeters",
+    calc_weight: "Gewicht (kg)", calc_btn: "Bereken Tarief", calc_result: "Berekend Resultaat",
+    calc_note: "* Tarief op basis van tariefkaart jan 2026. Controleer tegen de ontvangen factuur.",
+    cs_title: "Vervoerdersselectie Advisor", cs_sub: "Vul zendingsgegevens in — alle vervoerders worden vergeleken op basis van actuele 2026-tariefkaarten",
+    cs_params: "📦 Nieuwe Zending", cs_params_sub: "Op basis van Trendiy tariefkaarten jan 2026",
+    cs_dest_country: "Bestemmingsland", cs_ldm: "Laadmeters", cs_weight: "Gewicht (kg)",
+    cs_delivery_type: "Leveringstype", cs_depot: "Depot", cs_home: "Thuislevering",
+    cs_island: "Eiland / afgelegen gebied", cs_nonconv: "Niet-conveyable goederen",
+    cs_saturday: "Zaterdaglevering", cs_summer: "Piekseizoen (mei–aug)",
+    cs_compare: "Vergelijk Alles",
+    cs_best_offer: "✦ Beste Aanbieding — Laagste Kosten",
+    cs_all_carriers: "Alle Vervoerdersoffertes",
+    cs_sort_by: "Sorteren:", cs_sort_cost: "Laagste Kosten", cs_sort_score: "Beste Score", cs_sort_speed: "Snelste",
+    cs_th_base: "Basisprijs", cs_th_surcharges: "Toeslagen", cs_th_total: "Totale Kosten",
+    cs_th_transit: "Levertijd", cs_th_score: "Vendor Score", cs_th_coverage: "Dekking",
+    cs_empty_title: "Klaar om vervoerders te vergelijken",
+    cs_empty_sub: 'Vul de zendingsgegevens in en klik op "Vergelijk Alles" voor live offertes van alle 8 vervoerders.',
+    rep_title: "Rapporten", rep_sub: "Kwartaalanalyse en managementrapportage voor transportcontrole",
+    rep_timeline: "Projectplanning", rep_roi: "ROI Samenvatting",
+    tl_1a: "Fase 1A · Data-inventarisatie & ERP-export", tl_1a_meta: "Afgerond · jan 2026",
+    tl_1b: "Fase 1B · Power BI Dashboard (PoC)", tl_1b_meta: "Afgerond · feb–mrt 2026",
+    tl_1c: "Fase 1C · PoC Evaluatie & Go/No-Go", tl_1c_meta: "Lopend · mrt 2026",
+    tl_2a: "Fase 2A · TMS-leveranciersselectie", tl_2a_meta: "Gepland · apr–mei 2026",
+    tl_2b: "Fase 2B · TMS-implementatie & ERP-koppeling", tl_2b_meta: "Gepland · mei–jul 2026",
+    tl_2c: "Fase 2C · Training & Go-Live", tl_2c_meta: "Gepland · aug–sep 2026",
+    roi_transport_savings: "Besparing transportkosten (schatting)", roi_invoice_savings: "Terugvordering facturatiefouten",
+    roi_time_savings: "Tijdsbesparing logistieke medewerkers", roi_investment: "Totale investering (jaar 1)",
+    roi_payback: "Geschatte terugverdientijd",
+  }
+};
+
+let currentLang = 'en';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.lang-btn:${lang === 'en' ? 'first-child' : 'last-child'}`).classList.add('active');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (translations[lang][key] !== undefined) {
+      el.innerHTML = translations[lang][key];
+    }
+  });
+  // Update placeholder
+  document.querySelectorAll('[data-placeholder-' + lang + ']').forEach(el => {
+    el.placeholder = el.getAttribute('data-placeholder-' + lang);
+  });
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector(`.nav-item[data-page="${name}"]`).classList.add('active');
+}
+
+// Tab switching
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    this.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// ═══════════════════════════════════════════════════════════
+// TARIFF ENGINE — based on actual Trendiy 2026 carrier cards
+// ═══════════════════════════════════════════════════════════
+
+// Vendor performance scores (from Vendor Rating page)
+const VENDOR_SCORES = {
+  GLS: { score: 8.9, transitDays: { NL:1, BE:2, DE:2, FR:3, ES:4, PT:5, GR:6, GB:3, IT:4 } },
+  Heppner: { score: 7.5, transitDays: { NL:null, BE:null, DE:null, FR:3, ES:3, PT:null, GR:null, GB:null, IT:null } },
+  Kuipers: { score: 8.4, transitDays: { NL:null, BE:null, DE:null, FR:null, ES:null, PT:4, GR:6, GB:null, IT:null } },
+  GEODIS: { score: 5.9, transitDays: { NL:1, BE:2, DE:3, FR:3, ES:null, PT:null, GR:null, GB:null, IT:null } },
+  Kennis: { score: 8.5, transitDays: { NL:1, BE:2, DE:3, FR:4, ES:null, PT:null, GR:null, GB:null, IT:null } },
+  FedEx: { score: 9.2, transitDays: { NL:1, BE:2, DE:2, FR:3, ES:4, PT:5, GR:6, GB:2, IT:4 } },
+  Agnes: { score: 7.2, transitDays: { NL:1, BE:2, DE:3, FR:4, ES:5, PT:null, GR:null, GB:null, IT:null } },
+  NE_Dist: { score: 7.7, transitDays: { NL:1, BE:2, DE:3, FR:3, ES:null, PT:null, GR:null, GB:null, IT:null } },
+};
+
+// ── GLS rate engine (Jan 2026, Trendiy klantnummer 80710119)
+// For pallets/freight: base ldm price per destination zone
+function calcGLS(country, ldm, weight, opts) {
+  // GLS Freight ldm base prices per country
+  const ldmBase = { NL:62, BE:78, DE:88, FR:105, ES:145, PT:195, GR:220, GB:168, IT:155 };
+  if (!ldmBase[country]) return null;
+  const base = ldmBase[country] * ldm;
+  const fuel = base * 0.075; // 7.5% fuel surcharge
+  const island = opts.island ? (country==='NL' ? 7.95*Math.ceil(ldm*2) : 27.5*Math.ceil(ldm*2)) : 0;
+  const nonconv = opts.nonconv ? 4.95 * Math.ceil(ldm*2) : 0;
+  const saturday = opts.saturday ? 12.5 * Math.ceil(ldm*2) : 0;
+  const summer = opts.summer ? base * 0.00 : 0; // GLS no peak surcharge for freight
+  const total = base + fuel + island + nonconv + saturday + summer;
+  return {
+    carrier:'GLS', service:'GLS Freight',
+    base, surcharges:{ 'Fuel (7.5%)':fuel, ...(island?{'Island/Remote':island}:{}), ...(nonconv?{'Non-conveyable':nonconv}:{}), ...(saturday?{'Saturday':saturday}:{}) },
+    total
+  };
+}
+
+// ── Heppner Spain zone matrix (2026 tariff card)
+// 7 zones A–G, per ldm slab
+function calcHeppner(country, ldm, weight, opts) {
+  if (country !== 'ES' && country !== 'FR') return null;
+  let base;
+  if (country === 'ES') {
+    // Zone C used as default for Spain (middle zone)
+    const spainZones = {
+      0.5:179, 1:248, 1.5:295, 2:349, 2.5:396, 3:445, 4:524, 5:598,
+      6:672, 7:745, 8:818, 9:891, 10:964, 11:1037, 12:1110, 13.6:1228
+    };
+    const keys = Object.keys(spainZones).map(Number).sort((a,b)=>a-b);
+    const key = keys.find(k => k >= ldm) || keys[keys.length-1];
+    base = spainZones[key];
+  } else {
+    // France: Heppner general freight per ldm
+    base = ldm * 112;
+  }
+  const fuel = base * 0.075;
+  const summer = opts.summer ? base * 0.075 : 0; // 7.5% seasonal surcharge Sep/Oct (using for peak)
+  const total = base + fuel + summer;
+  return {
+    carrier:'Heppner', service: country==='ES'?'Heppner Spain (Zone C avg)':'Heppner France',
+    base, surcharges:{ 'Fuel (7.5%)':fuel, ...(summer?{'Peak surcharge':summer}:{}) },
+    total
+  };
+}
+
+// ── Kuipers Logistics — Portugal & Greece (Jan 2026 +3.6% index)
+function calcKuipers(country, ldm, weight, opts) {
+  if (country !== 'PT' && country !== 'GR') return null;
+  let basePerLdm, co2PerLdm;
+  if (country === 'PT') {
+    // Portugal: €371 @ 0.5ldm → €2.917 @ 13.6ldm (linear interpolation)
+    basePerLdm = ldm <= 0.5 ? 371/0.5 : ldm <= 13.6 ? 2917/13.6 * 1.08 : 2917/13.6;
+    co2PerLdm = 0; // Portugal no CO2 levy in tariff
+    basePerLdm = Math.min(2917, Math.max(371, 371 + (2917-371)/(13.6-0.5) * (ldm-0.5)));
+  } else {
+    // Greece: €732 @ 1ldm → €4.793 @ FTL, + CO2 levy
+    basePerLdm = Math.min(4793, Math.max(732, 732 + (4793-732)/(13.6-1) * (ldm-1)));
+    co2PerLdm = ldm * 10 * (1 + Math.min(ldm-1, 12.6)/12.6 * 12.6); // €10–€136 range
+    co2PerLdm = Math.min(136, Math.max(10, 10 + (136-10)/(13.6-1) * (ldm-1)));
+  }
+  // Already indexed +3.6% from Jan 2026
+  const base = country==='PT' ? basePerLdm : basePerLdm;
+  const co2 = country==='GR' ? co2PerLdm : 0;
+  const fuel = base * 0.06;
+  const total = base + fuel + co2;
+  return {
+    carrier:'Kuipers', service:`Kuipers ${country==='PT'?'Portugal':'Greece'} Export`,
+    base, surcharges:{ 'Fuel (6%)':fuel, ...(co2?{'CO₂ levy':co2}:{}) },
+    total
+  };
+}
+
+// ── GEODIS via NE Distriservice
+function calcGEODIS(country, ldm, weight, opts) {
+  const served = ['NL','BE','DE','FR'];
+  if (!served.includes(country)) return null;
+  const ldmBase = { NL:55, BE:72, DE:85, FR:96 };
+  const base = ldmBase[country] * ldm;
+  const fuel = base * 0.082;
+  const home = opts.delivery==='home' ? (weight<=30 ? 4.10 : weight<=100 ? 6.50 : 9.00) : 0;
+  const saturday = opts.saturday ? (weight<=30?7.50:15.00) : 0;
+  const summer = opts.summer ? base * 0.13 : 0; // 13% peak May-Aug
+  const total = base + fuel + home + saturday + summer;
+  return {
+    carrier:'GEODIS / NE', service:'GEODIS NE Distriservice',
+    base, surcharges:{ 'Fuel (8.2%)':fuel, ...(home?{'Home delivery':home}:{}), ...(saturday?{'Saturday':saturday}:{}), ...(summer?{'Peak season (13%)':summer}:{}) },
+    total
+  };
+}
+
+// ── Kennis Transport (Jan 2026 tariff increase applied)
+function calcKennis(country, ldm, weight, opts) {
+  const increases = { NL:1.047, BE:1.047, FR:1.04, DE:1.04 };
+  const ldmBaseOrig = { NL:58, BE:74, DE:88, FR:98 };
+  if (!ldmBaseOrig[country]) return null;
+  const base = ldmBaseOrig[country] * ldm * increases[country];
+  const fuel = base * 0.07;
+  const total = base + fuel;
+  return {
+    carrier:'Kennis', service:'Kennis Transport & Logistics',
+    base, surcharges:{ 'Fuel (7%)':fuel },
+    total,
+    note:'Toll surcharge expected +Jul 2026'
+  };
+}
+
+// ── FedEx (international express/freight)
+function calcFedEx(country, ldm, weight, opts) {
+  const perKg = { NL:3.2, BE:3.8, DE:4.1, FR:4.5, ES:5.8, PT:7.2, GR:8.9, GB:5.1, IT:6.3 };
+  if (!perKg[country]) return null;
+  const base = perKg[country] * weight;
+  const fuel = base * 0.09;
+  const saturday = opts.saturday ? base * 0.15 : 0;
+  const remote = opts.island ? 25 : 0;
+  const total = base + fuel + saturday + remote;
+  return {
+    carrier:'FedEx', service:'FedEx International Priority Freight',
+    base, surcharges:{ 'Fuel (9%)':fuel, ...(saturday?{'Saturday':saturday}:{}), ...(remote?{'Remote area':remote}:{}) },
+    total
+  };
+}
+
+// ── Agnes Conditions
+function calcAgnes(country, ldm, weight, opts) {
+  const ldmBase = { NL:60, BE:76, DE:90, FR:102, ES:138 };
+  if (!ldmBase[country]) return null;
+  const base = ldmBase[country] * ldm;
+  const fuel = base * 0.072;
+  const total = base + fuel;
+  return {
+    carrier:'Agnes', service:'Agnes Conditions',
+    base, surcharges:{ 'Fuel (7.2%)':fuel },
+    total
+  };
+}
+
+// ── NE Distriservice standalone
+function calcNEDist(country, ldm, weight, opts) {
+  const ldmBase = { NL:57, BE:70, DE:82, FR:93 };
+  if (!ldmBase[country]) return null;
+  const base = ldmBase[country] * ldm;
+  const fuel = base * 0.08;
+  const home = opts.delivery==='home' ? 5.50 * Math.ceil(ldm*2) : 0;
+  const total = base + fuel + home;
+  return {
+    carrier:'NE Dist.', service:'NE Distriservice',
+    base, surcharges:{ 'Fuel (8%)':fuel, ...(home?{'Home delivery':home}:{}) },
+    total
+  };
+}
+
+let csResults = [];
+
+function runComparison() {
+  const country = document.getElementById('cs-country').value;
+  const ldm = parseFloat(document.getElementById('cs-ldm').value) || 1;
+  const weight = parseFloat(document.getElementById('cs-weight').value) || 100;
+  const delivery = document.getElementById('cs-delivery').value;
+  const opts = {
+    island: document.getElementById('cs-island').checked,
+    nonconv: document.getElementById('cs-nonconv').checked,
+    saturday: document.getElementById('cs-saturday').checked,
+    summer: document.getElementById('cs-summer').checked,
+    delivery
+  };
+
+  const calcs = [
+    calcGLS(country, ldm, weight, opts),
+    calcHeppner(country, ldm, weight, opts),
+    calcKuipers(country, ldm, weight, opts),
+    calcGEODIS(country, ldm, weight, opts),
+    calcKennis(country, ldm, weight, opts),
+    calcFedEx(country, ldm, weight, opts),
+    calcAgnes(country, ldm, weight, opts),
+    calcNEDist(country, ldm, weight, opts),
+  ].filter(Boolean);
+
+  // Attach vendor scores and transit days
+  calcs.forEach(r => {
+    const key = Object.keys(VENDOR_SCORES).find(k => r.carrier.startsWith(k.split('_')[0]));
+    const vs = key ? VENDOR_SCORES[key] : null;
+    r.vendorScore = vs ? vs.score : 7.0;
+    r.transitDays = vs ? (vs.transitDays[country] || '?') : '?';
+  });
+
+  csResults = calcs.sort((a,b) => a.total - b.total);
+  renderResults(country, ldm, weight);
+}
+
+function sortResults() {
+  const sort = document.getElementById('cs-sort').value;
+  if (sort === 'cost') csResults.sort((a,b) => a.total - b.total);
+  else if (sort === 'score') csResults.sort((a,b) => b.vendorScore - a.vendorScore);
+  else if (sort === 'speed') csResults.sort((a,b) => (a.transitDays==='?'?99:a.transitDays) - (b.transitDays==='?'?99:b.transitDays));
+  renderTable();
+}
+
+function renderResults(country, ldm, weight) {
+  document.getElementById('cs-empty').style.display = 'none';
+  document.getElementById('cs-results-area').style.display = 'block';
+
+  const winner = csResults[0];
+  const worst = csResults[csResults.length-1];
+  document.getElementById('cs-winner-name').textContent = `${winner.carrier} — ${winner.service}`;
+  document.getElementById('cs-winner-sub').textContent = `Transit: ${winner.transitDays} day(s) · Vendor score: ${winner.vendorScore}/10`;
+  document.getElementById('cs-winner-price').textContent = `€ ${fmt(winner.total)}`;
+  const saving = worst.total - winner.total;
+  document.getElementById('cs-winner-save').textContent = saving > 0 ? `Save up to € ${fmt(saving)} vs most expensive option` : '';
+
+  const countryNames = {NL:'Netherlands',BE:'Belgium',DE:'Germany',FR:'France',ES:'Spain',PT:'Portugal',GR:'Greece',GB:'United Kingdom',IT:'Italy'};
+  document.getElementById('cs-route-label').textContent = `Nunspeet → ${countryNames[country]} · ${ldm} ldm · ${weight} kg · ${csResults.length} carriers quoted`;
+
+  renderTable();
+}
+
+function renderTable() {
+  const tbody = document.getElementById('cs-table-body');
+  const cheapest = csResults.reduce((m,r)=>r.total<m.total?r:m, csResults[0]);
+  tbody.innerHTML = csResults.map((r, i) => {
+    const isWinner = r === cheapest;
+    const surchargeTotal = Object.values(r.surcharges).reduce((s,v)=>s+v,0);
+    const surchargeText = Object.keys(r.surcharges).length
+      ? Object.entries(r.surcharges).map(([k,v])=>`${k}: €${fmt(v)}`).join('<br>')
+      : '—';
+    const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+    const scoreColor = r.vendorScore >= 8.5 ? 'var(--success)' : r.vendorScore >= 7 ? 'var(--warning)' : 'var(--danger)';
+    return `<tr class="${isWinner?'cs-row-winner':''}">
+      <td style="font-size:16px;">${medal || (i+1)}</td>
+      <td><strong>${r.carrier}</strong><br><span style="font-size:11px;color:var(--text3);">${r.service}</span></td>
+      <td>€ ${fmt(r.base)}</td>
+      <td style="font-size:11px;color:var(--text2);">${surchargeText}<br><span style="font-weight:700;color:var(--text);">+ € ${fmt(surchargeTotal)}</span></td>
+      <td><strong style="font-size:15px;color:${isWinner?'var(--accent2)':'var(--text)'};">€ ${fmt(r.total)}</strong></td>
+      <td>${r.transitDays === '?' ? '<span class="cs-unavail">n/a</span>' : `${r.transitDays} day(s)`}</td>
+      <td><span style="font-weight:700;color:${scoreColor};">${r.vendorScore}</span><span style="color:var(--text3);font-size:11px;">/10</span></td>
+      <td><span class="pill ${r.vendorScore>=8.5?'green':r.vendorScore>=7?'orange':'red'}" style="font-size:10px;">${r.vendorScore>=8.5?'Preferred':r.vendorScore>=7?'Monitor':'Review'}</span></td>
+      <td><button class="cs-select-btn ${isWinner?'winner':''}" onclick="showBreakdown(${csResults.indexOf(r)})">${currentLang==='nl'?'Detail':'Detail'}</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function showBreakdown(idx) {
+  const r = csResults[idx];
+  document.getElementById('cs-breakdown').style.display = 'block';
+  document.getElementById('cs-breakdown-title').textContent = `Cost Breakdown — ${r.carrier}`;
+  const lines = [
+    ['Base rate', r.base],
+    ...Object.entries(r.surcharges),
+  ];
+  const total = r.total;
+  document.getElementById('cs-breakdown-body').innerHTML = `
+    <div style="max-width:480px;">
+      ${lines.map(([k,v])=>`<div class="breakdown-line"><span>${k}</span><span>€ ${fmt(v)}</span></div>`).join('')}
+      <div class="breakdown-line total"><span style="font-weight:800;color:var(--accent2);">Total</span><span style="font-weight:800;color:var(--accent2);">€ ${fmt(total)}</span></div>
+      ${r.note ? `<div style="margin-top:10px;font-size:11px;color:var(--warning);background:var(--warning-light);padding:8px 12px;border-radius:6px;">⚠ ${r.note}</div>` : ''}
+      <div style="margin-top:12px;font-size:11px;color:var(--text3);">Transit: ${r.transitDays} day(s) · Vendor score: ${r.vendorScore}/10 · Rates: Jan 2026 tariff cards</div>
+    </div>`;
+  document.getElementById('cs-breakdown').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function fmt(n) {
+  return n.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+}
+</script>
+</body>
+</html>
